@@ -1,0 +1,39 @@
+id: grafana-datasources-unauth
+
+info:
+  name: Grafana Datasources Accessible Without Auth
+  author: bongaDB
+  severity: high
+  description: |
+    The Grafana /api/datasources endpoint returns configured data sources
+    (including connection details) without authentication. This indicates a
+    broken access control / misconfigured Grafana instance.
+  reference:
+    - https://grafana.com/docs/grafana/latest/developers/http_api/data_source/
+  tags: grafana,misconfig,exposure,unauth
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api/datasources"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - '"type"'
+          - '"url"'
+        condition: and
+
+      - type: word
+        part: body
+        words:
+          - "Unauthorized"
+          - "401"
+        condition: or
+        negative: true
+
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,36 @@
+id: adminer-login-form-available
+
+info:
+  name: Adminer Login Form Accepts Connections
+  author: bongaDB
+  severity: medium
+  description: |
+    Adminer ships with no default credentials of its own; it connects to a
+    database server the user specifies. This template confirms the login form is
+    present and able to submit database connection attempts, which is the
+    pre-condition for abusing an exposed Adminer to reach internal databases.
+    It does NOT attempt any database credentials.
+  reference:
+    - https://www.adminer.org/en/
+  tags: adminer,misconfig,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/adminer.php"
+      - "{{BaseURL}}/adminer/"
+
+    stop-at-first-match: true
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - 'name="auth[server]"'
+          - 'name="auth[username]"'
+        condition: and
+
+      - type: status
+        status:
+          - 200

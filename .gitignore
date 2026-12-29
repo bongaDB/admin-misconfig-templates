@@ -1,0 +1,8 @@
+# nuclei output
+*.txt
+nuclei-output/
+*.log
+
+# editor
+.idea/
+.vscode/

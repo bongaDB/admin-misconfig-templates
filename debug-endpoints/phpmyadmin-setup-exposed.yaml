@@ -1,0 +1,34 @@
+id: phpmyadmin-setup-exposed
+
+info:
+  name: phpMyAdmin Setup Script Exposed
+  author: bongaDB
+  severity: medium
+  description: |
+    The phpMyAdmin /setup/ directory is reachable. The setup script should be
+    removed or restricted after installation; when exposed it can leak
+    configuration options and has been associated with past vulnerabilities.
+  reference:
+    - https://docs.phpmyadmin.net/en/latest/setup.html
+  tags: phpmyadmin,misconfig,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/phpmyadmin/setup/"
+      - "{{BaseURL}}/pma/setup/"
+
+    stop-at-first-match: true
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "phpMyAdmin setup"
+          - "Overview"
+        condition: and
+
+      - type: status
+        status:
+          - 200

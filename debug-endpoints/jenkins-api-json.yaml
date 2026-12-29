@@ -1,0 +1,37 @@
+id: jenkins-api-json-exposed
+
+info:
+  name: Jenkins API Accessible Anonymously
+  author: bongaDB
+  severity: medium
+  description: |
+    The Jenkins /api/json endpoint returns job and node information to anonymous
+    users. This exposes internal build/job data and indicates anonymous read
+    access is enabled.
+  reference:
+    - https://www.jenkins.io/doc/book/using/remote-access-api/
+  tags: jenkins,misconfig,exposure,unauth
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api/json?pretty=true"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - '"jobs"'
+          - '"nodeName"'
+          - '"_class"'
+        condition: or
+
+      - type: word
+        part: header
+        words:
+          - "application/json"
+
+      - type: status
+        status:
+          - 200

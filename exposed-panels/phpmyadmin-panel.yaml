@@ -1,0 +1,35 @@
+id: phpmyadmin-panel-exposed
+
+info:
+  name: phpMyAdmin Panel Exposed
+  author: bongaDB
+  severity: low
+  description: |
+    Detects an exposed phpMyAdmin login panel. phpMyAdmin reachable from the
+    internet is a common attack surface and should be restricted by IP or placed
+    behind authentication.
+  reference:
+    - https://docs.phpmyadmin.net/en/latest/setup.html#securing-your-phpmyadmin-installation
+  tags: panel,phpmyadmin,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/phpmyadmin/"
+      - "{{BaseURL}}/pma/"
+      - "{{BaseURL}}/phpMyAdmin/"
+
+    stop-at-first-match: true
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "phpMyAdmin"
+          - "pma_username"
+        condition: or
+
+      - type: status
+        status:
+          - 200

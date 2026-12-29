@@ -1,0 +1,32 @@
+id: grafana-login-panel
+
+info:
+  name: Grafana Login Panel Exposed
+  author: bongaDB
+  severity: info
+  description: |
+    Detects an exposed Grafana login panel. An internet-facing Grafana instance
+    is not a vulnerability by itself, but it is worth reviewing for default
+    credentials and unauthenticated API access.
+  reference:
+    - https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/
+  tags: panel,grafana,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/login"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "grafana"
+          - "login"
+        condition: and
+        case-insensitive: true
+
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,31 @@
+id: jenkins-user-enumeration
+
+info:
+  name: Jenkins User Enumeration via /asynchPeople
+  author: bongaDB
+  severity: low
+  description: |
+    The Jenkins /asynchPeople/ page lists users known to the instance when
+    anonymous read access is enabled, allowing user enumeration for later
+    credential attacks.
+  reference:
+    - https://www.jenkins.io/doc/book/security/access-control/
+  tags: jenkins,enum,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/asynchPeople/"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "People"
+          - "User Id"
+        condition: and
+
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,31 @@
+id: jenkins-anonymous-admin
+
+info:
+  name: Jenkins Anonymous Administrative Access
+  author: bongaDB
+  severity: high
+  description: |
+    Checks whether the Jenkins management area (/manage) is reachable without
+    authentication. Anonymous access to /manage means an attacker has
+    administrative control (plugins, script console, credentials).
+  reference:
+    - https://www.jenkins.io/doc/book/security/access-control/
+  tags: default-login,jenkins,misconfig,unauth
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/manage"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Manage Jenkins"
+          - "Configure System"
+        condition: or
+
+      - type: status
+        status:
+          - 200

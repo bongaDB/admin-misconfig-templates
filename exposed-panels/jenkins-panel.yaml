@@ -1,0 +1,32 @@
+id: jenkins-dashboard-exposed
+
+info:
+  name: Jenkins Dashboard Exposed
+  author: bongaDB
+  severity: info
+  description: |
+    Detects an exposed Jenkins instance (login page or dashboard). Publicly
+    reachable Jenkins should be reviewed for anonymous access and an exposed
+    script console.
+  reference:
+    - https://www.jenkins.io/doc/book/security/
+  tags: panel,jenkins,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/login"
+
+    stop-at-first-match: true
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: header
+        words:
+          - "X-Jenkins"
+
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,35 @@
+id: grafana-default-login
+
+info:
+  name: Grafana Default Credentials (admin:admin)
+  author: bongaDB
+  severity: high
+  description: |
+    Attempts the Grafana default credentials admin:admin against the login API.
+    A successful login indicates the default administrator password was never
+    changed, giving full control of the instance.
+  reference:
+    - https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/configure-authentication/
+  tags: default-login,grafana,misconfig
+
+http:
+  - method: POST
+    path:
+      - "{{BaseURL}}/login"
+
+    headers:
+      Content-Type: application/json
+
+    body: |
+      {"user":"admin","password":"admin"}
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - '"message":"Logged in"'
+
+      - type: status
+        status:
+          - 200

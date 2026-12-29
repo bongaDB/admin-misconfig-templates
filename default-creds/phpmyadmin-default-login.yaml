@@ -1,0 +1,74 @@
+id: phpmyadmin-default-login
+
+info:
+  name: phpMyAdmin Default Credentials (root with empty/weak password)
+  author: bongaDB
+  severity: critical
+  description: |
+    Attempts to log in to phpMyAdmin as root with an empty password and with
+    root:root. The login CSRF token and session cookie are extracted from the
+    initial GET and reused in the POST. A successful login means the backend
+    MySQL/MariaDB server accepts default root credentials, giving full database
+    access.
+  reference:
+    - https://docs.phpmyadmin.net/en/latest/setup.html#securing-your-phpmyadmin-installation
+  tags: default-login,phpmyadmin,misconfig
+
+http:
+  - raw:
+      - |
+        GET /phpmyadmin/index.php HTTP/1.1
+        Host: {{Hostname}}
+
+      - |
+        POST /phpmyadmin/index.php HTTP/1.1
+        Host: {{Hostname}}
+        Content-Type: application/x-www-form-urlencoded
+
+        set_session={{session}}&pma_username={{user}}&pma_password={{pass}}&server=1&token={{csrf_token}}
+
+    # Pull the CSRF token out of the first response so the login POST is valid.
+    # internal:true keeps these out of the final output.
+    extractors:
+      - type: regex
+        name: csrf_token
+        part: body_1
+        internal: true
+        group: 1
+        regex:
+          - 'name="token"[^>]*value="([^"]+)"'
+
+      - type: regex
+        name: session
+        part: header_1
+        internal: true
+        group: 1
+        regex:
+          - 'phpMyAdmin=([^;]+);'
+
+    attack: clusterbomb
+    payloads:
+      user:
+        - "root"
+      pass:
+        - ""
+        - "root"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Server version"
+          - "server_status"
+          - "db_structure.php"
+        condition: or
+
+      - type: word
+        part: body
+        words:
+          - "Cannot log in to the MySQL server"
+          - "Access denied"
+          - "pma_password"
+        condition: or
+        negative: true

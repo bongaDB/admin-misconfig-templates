@@ -1,0 +1,35 @@
+id: adminer-panel-exposed
+
+info:
+  name: Adminer Panel Exposed
+  author: bongaDB
+  severity: low
+  description: |
+    Detects an exposed Adminer database management panel. Adminer lets a user
+    connect to arbitrary database servers; an exposed instance can be abused to
+    reach internal databases (SSRF-like pivot) and should not be public.
+  reference:
+    - https://www.adminer.org/en/
+  tags: panel,adminer,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/adminer.php"
+      - "{{BaseURL}}/adminer/"
+      - "{{BaseURL}}/adminer-4.8.1.php"
+
+    stop-at-first-match: true
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Adminer"
+          - "Login - Adminer"
+        condition: or
+
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,32 @@
+id: jenkins-script-console-exposed
+
+info:
+  name: Jenkins Script Console Accessible
+  author: bongaDB
+  severity: critical
+  description: |
+    The Jenkins Groovy script console (/script) is reachable. If it is accessible
+    without authentication it allows arbitrary code execution on the Jenkins
+    controller. This template only DETECTS reachability of the console (GET); it
+    does not execute any code.
+  reference:
+    - https://www.jenkins.io/doc/book/managing/script-console/
+  tags: jenkins,misconfig,rce,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/script"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Script Console"
+          - "groovy"
+        condition: or
+
+      - type: status
+        status:
+          - 200
